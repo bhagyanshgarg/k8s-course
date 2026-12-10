@@ -1,0 +1,24 @@
+# labs/ch01-why-kubernetes/compose.yaml
+services:
+  vote:
+    image: dockersamples/examplevotingapp_vote:before
+    ports: ["8080:80"]
+    depends_on: [redis]
+  result:
+    image: dockersamples/examplevotingapp_result:before
+    ports: ["8081:80"]
+    depends_on: [db]
+  worker:
+    image: dockersamples/examplevotingapp_worker:latest
+    depends_on: [redis, db]
+  redis:
+    image: redis:7-alpine
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - db-data:/var/lib/postgresql/data
+volumes:
+  db-data:

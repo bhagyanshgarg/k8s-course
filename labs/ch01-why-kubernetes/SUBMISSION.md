@@ -80,13 +80,77 @@ Could not connect to Redis at redis:6379: Name does not resolve
 ```
 
 ## Step 5 — push to ghcr.io
-TODO: `ghcr.io/bhagyanshgarg/hello-site:1.0` (public)
+Public image: **`ghcr.io/bhagyanshgarg/hello-site:1.0`**
+
+Run it anywhere: `docker run -p 8080:80 ghcr.io/bhagyanshgarg/hello-site:1.0`
+
+Local copies were deleted, and the image was pulled back while logged out of ghcr.io, which proves it is public:
+```
+$ docker rmi ghcr.io/bhagyanshgarg/hello-site:1.0 hello-site:1.0
+$ docker run -d --name hello-reg -p 8082:80 ghcr.io/bhagyanshgarg/hello-site:1.0
+Digest: sha256:6b7211156644e2b23d078e458427b8068abcf8cf70bb6915c6fe173322a7b4f3
+Status: Downloaded newer image for ghcr.io/bhagyanshgarg/hello-site:1.0
+$ curl -s localhost:8082
+<h1>Hello, Kubernetes course!</h1>
+<p>Built by Bhagyansh Garg with a Dockerfile.</p>
+```
 
 ## Step 6 — voting app with Compose
-TODO
+```
+$ docker compose -f labs/ch01-why-kubernetes/compose.yaml up -d
+$ docker compose -f labs/ch01-why-kubernetes/compose.yaml ps
+SERVICE   IMAGE                                          STATUS              PORTS
+db        postgres:15-alpine                             Up About a minute   5432/tcp
+redis     redis:7-alpine                                 Up About a minute   6379/tcp
+result    dockersamples/examplevotingapp_result:before   Up About a minute   0.0.0.0:8081->80/tcp, [::]:8081->80/tcp
+vote      dockersamples/examplevotingapp_vote:before     Up About a minute   0.0.0.0:8080->80/tcp, [::]:8080->80/tcp
+worker    dockersamples/examplevotingapp_worker:latest   Up 20 seconds       
+```
 
-## Step 7 — vote and watch
-TODO: screenshot `result.png` and a worker log line
+## Step 7 — vote and watch the result update
+One vote for Cats on http://localhost:8080. Result page at http://localhost:8081:
+
+![result page with 1 vote](result.png)
+
+```
+$ docker compose -f labs/ch01-why-kubernetes/compose.yaml logs worker
+worker-1  | Connected to db
+worker-1  | Found redis at 172.21.0.3
+worker-1  | Connecting to redis
+worker-1  | Processing vote for 'a' by 'a81e96902c43d68'
+```
 
 ## Step 8 — break it on purpose
-TODO
+While the worker was stopped, the two new votes were not lost: they waited in the Redis `votes` list (length 2), and the database and result page stayed at 1 vote because nothing moved them. Compose did not restart the stopped worker on its own. When I ran `docker compose start worker`, it drained the queue (length 0) and both votes appeared in Postgres.
+
+```
+$ docker compose -f compose.yaml stop worker
+ Container ch01-why-kubernetes-worker-1 Stopping 
+ Container ch01-why-kubernetes-worker-1 Stopped 
+# two votes for Dogs (b), sent with: curl -s -d vote=b localhost:8080
+$ docker compose -f compose.yaml exec redis redis-cli llen votes
+2
+$ docker compose -f compose.yaml exec db psql -U postgres -c 'select vote, count(*) from votes group by vote;'
+ vote | count 
+------+-------
+ a    |     1
+(1 row)
+
+$ docker compose -f compose.yaml start worker
+ Container ch01-why-kubernetes-worker-1 Starting 
+ Container ch01-why-kubernetes-worker-1 Started 
+$ docker compose -f compose.yaml exec redis redis-cli llen votes
+0
+$ docker compose -f compose.yaml exec db psql -U postgres -c 'select vote, count(*) from votes group by vote;'
+ vote | count 
+------+-------
+ a    |     1
+ b    |     2
+(2 rows)
+
+$ docker compose -f compose.yaml logs worker | tail -4
+worker-1  | Found redis at 172.21.0.3
+worker-1  | Connecting to redis
+worker-1  | Processing vote for 'b' by '8e54a9dee5e15f1'
+worker-1  | Processing vote for 'b' by 'e270d5d13952344'
+```

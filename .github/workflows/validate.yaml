@@ -1,0 +1,20 @@
+name: validate-manifests
+on:
+  pull_request:
+jobs:
+  kubeconform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install kubeconform
+        run: |
+          curl -sSL https://github.com/yannh/kubeconform/releases/latest/download/kubeconform-linux-amd64.tar.gz | tar xz
+          sudo mv kubeconform /usr/local/bin/
+      - name: Validate Kubernetes manifests
+        run: |
+          # every YAML file with a top-level "kind:" except deliberately broken files,
+          # Helm templates and kind cluster configs
+          files=$(grep -rlE '^kind:' labs --include='*.yaml' --include='*.yml' \
+            | grep -v -e '/broken/' -e '/templates/' | xargs -r grep -L 'kind.x-k8s.io' || true)
+          if [ -z "$files" ]; then echo "no manifests yet"; exit 0; fi
+          kubeconform -strict -summary -ignore-missing-schemas $files

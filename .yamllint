@@ -1,0 +1,14 @@
+# yamllint settings for this repo, used by .githooks/pre-commit and `make lint`.
+extends: default
+ignore: |
+  labs/*/broken/
+rules:
+  document-start: disable          # kubectl output has no leading ---
+  line-length:
+    max: 120
+  indentation:
+    indent-sequences: whatever     # accept both kubectl's and hand-written list indentation
+  comments:
+    min-spaces-from-content: 1
+  truthy:
+    check-keys: false              # "on:" in GitHub workflows is fine

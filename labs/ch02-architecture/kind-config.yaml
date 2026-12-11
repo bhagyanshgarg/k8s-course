@@ -1,0 +1,16 @@
+---
+# labs/ch02-architecture/kind-config.yaml
+# The course cluster: one control plane and two workers.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: k8s-course
+nodes:
+  - role: control-plane
+    # lets you reach NodePort services from your laptop (Chapter 6)
+    extraPortMappings:
+      - containerPort: 30080
+        hostPort: 30080
+      - containerPort: 30081
+        hostPort: 30081
+  - role: worker
+  - role: worker

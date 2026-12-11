@@ -1,0 +1,29 @@
+# labs/ch05-workloads/stretch/probe-pod.yaml
+# Lab 5 stretch 5: a client Pod that sends one request every 0.2 s to each
+# vote Pod IP listed in /tmp/targets, and logs one line per request.
+# measure-rollout.sh keeps /tmp/targets up to date with the READY vote Pods,
+# the way a Service's EndpointSlice would (Chapter 6).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: probe
+  namespace: vote-app
+  labels:
+    app: probe
+    app.kubernetes.io/part-of: voting-app
+spec:
+  containers:
+    - name: probe
+      image: busybox:1.36
+      command:
+        - sh
+        - -c
+        - |
+          touch /tmp/targets
+          while true; do
+            for ip in $(cat /tmp/targets); do
+              if wget -q -T 1 -O /dev/null "http://$ip/"; then echo "$(date +%T) OK $ip"
+              else echo "$(date +%T) FAIL $ip"; fi
+            done
+            sleep 0.2
+          done

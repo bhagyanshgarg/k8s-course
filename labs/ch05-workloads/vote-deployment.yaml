@@ -1,0 +1,33 @@
+# labs/ch05-workloads/vote-deployment.yaml
+# Lesson 5.2: the vote front end as a Deployment with 3 replicas and a
+# zero-downtime rolling update (one extra Pod at a time, never fewer than 3 ready).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vote
+  namespace: vote-app
+  labels:
+    app: vote
+    app.kubernetes.io/part-of: voting-app
+spec:
+  replicas: 3
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app: vote
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1        # at most 1 extra Pod during an update
+      maxUnavailable: 0  # never fewer than 3 ready Pods
+  template:
+    metadata:
+      labels:
+        app: vote
+        app.kubernetes.io/part-of: voting-app
+    spec:
+      containers:
+        - name: vote
+          image: dockersamples/examplevotingapp_vote:before
+          ports:
+            - containerPort: 80

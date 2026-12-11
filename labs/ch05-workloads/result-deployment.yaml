@@ -1,0 +1,27 @@
+# labs/ch05-workloads/result-deployment.yaml
+# The result front end (shows the vote counts read from Postgres).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: result
+  namespace: vote-app
+  labels:
+    app: result
+    app.kubernetes.io/part-of: voting-app
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app: result
+  template:
+    metadata:
+      labels:
+        app: result
+        app.kubernetes.io/part-of: voting-app
+    spec:
+      containers:
+        - name: result
+          image: dockersamples/examplevotingapp_result:before
+          ports:
+            - containerPort: 80

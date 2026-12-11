@@ -1,0 +1,26 @@
+# labs/ch05-workloads/worker-deployment.yaml
+# The worker moves votes from Redis to Postgres. Until the redis/db Services
+# exist (Chapter 6) it only logs "Waiting for db": that is expected.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+  namespace: vote-app
+  labels:
+    app: worker
+    app.kubernetes.io/part-of: voting-app
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app: worker
+  template:
+    metadata:
+      labels:
+        app: worker
+        app.kubernetes.io/part-of: voting-app
+    spec:
+      containers:
+        - name: worker
+          image: dockersamples/examplevotingapp_worker:latest

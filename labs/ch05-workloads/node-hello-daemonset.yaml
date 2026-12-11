@@ -1,0 +1,30 @@
+# labs/ch05-workloads/node-hello-daemonset.yaml
+# Lesson 5.4 / Lab 5 stretch 6: one Pod on every node. The toleration lets it
+# also run on the control-plane node, which kind taints with NoSchedule.
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: node-hello
+  namespace: vote-app
+  labels:
+    app: node-hello
+    app.kubernetes.io/part-of: voting-app
+spec:
+  selector:
+    matchLabels: {app: node-hello}
+  template:
+    metadata:
+      labels:
+        app: node-hello
+        app.kubernetes.io/part-of: voting-app
+    spec:
+      tolerations:  # also run on the control-plane node (Chapter 11)
+        - key: node-role.kubernetes.io/control-plane
+          effect: NoSchedule
+      containers:
+        - name: hello
+          image: busybox:1.36
+          command: ["sh", "-c", "echo running on $NODE; sleep 3600"]
+          env:
+            - name: NODE
+              valueFrom: {fieldRef: {fieldPath: spec.nodeName}}

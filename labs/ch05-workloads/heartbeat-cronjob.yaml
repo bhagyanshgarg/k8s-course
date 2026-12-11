@@ -1,0 +1,29 @@
+# labs/ch05-workloads/heartbeat-cronjob.yaml
+# Lesson 5.5: a CronJob that creates a Job every two minutes.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: heartbeat
+  namespace: vote-app
+  labels:
+    app: heartbeat
+    app.kubernetes.io/part-of: voting-app
+spec:
+  schedule: "*/2 * * * *"     # every two minutes
+  concurrencyPolicy: Forbid   # never run two at once
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 2         # retry a failed run twice
+      template:
+        metadata:
+          labels:
+            app: heartbeat
+            app.kubernetes.io/part-of: voting-app
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: heartbeat
+              image: busybox:1.36
+              command: ["sh", "-c", "date; echo voting-app heartbeat"]

@@ -3,9 +3,10 @@ kind: Deployment
 metadata:
   labels:
     app: db
+    app.kubernetes.io/part-of: voting-app
   name: db
 spec:
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app: db
@@ -16,7 +17,7 @@ spec:
         app: db
     spec:
       containers:
-      - image: postgres:15-alpine
-        name: postgres
-        resources: {}
+        - image: postgres:15-alpine
+          name: postgres
+          resources: {}
 status: {}

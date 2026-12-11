@@ -7,8 +7,9 @@ metadata: # identity of the object: who it is, not what it does
   name: vote # unique per kind and namespace; lowercase, digits and "-"
   labels: # key/value tags on the Deployment itself, for grouping/finding
     app: vote # lets me run: kubectl get deploy -l app=vote
+    app.kubernetes.io/part-of: voting-app # recommended label: groups all five parts of the app
 spec: # desired state: what I want Kubernetes to keep true
-  replicas: 2 # how many identical vote Pods to keep running
+  replicas: 3 # how many identical vote Pods to keep running
   selector: # how the Deployment finds the Pods it owns
     matchLabels: # owned Pods must carry ALL of these labels
       app: vote # must equal a label in template.metadata.labels below

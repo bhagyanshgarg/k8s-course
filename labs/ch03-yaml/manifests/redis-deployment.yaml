@@ -3,9 +3,10 @@ kind: Deployment
 metadata:
   labels:
     app: redis
+    app.kubernetes.io/part-of: voting-app
   name: redis
 spec:
-  replicas: 1
+  replicas: 3
   selector:
     matchLabels:
       app: redis
@@ -16,7 +17,7 @@ spec:
         app: redis
     spec:
       containers:
-      - image: redis:7-alpine
-        name: redis
-        resources: {}
+        - image: redis:7-alpine
+          name: redis
+          resources: {}
 status: {}

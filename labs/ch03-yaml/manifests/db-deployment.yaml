@@ -1,0 +1,23 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: db
+    app.kubernetes.io/part-of: voting-app
+  name: db
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: db
+  strategy: {}
+  template:
+    metadata:
+      labels:
+        app: db
+    spec:
+      containers:
+        - image: postgres:15-alpine
+          name: postgres
+          resources: {}
+status: {}

@@ -1,0 +1,17 @@
+---
+# labs/ch04-pods/crasher-pod.yaml
+# Lesson 4.3 / Lab 4 stretch 6: a container that exits with code 1 after 3 seconds,
+# to watch CrashLoopBackOff's exponential back-off. Same as:
+#   kubectl run crasher --image=busybox:1.36 -- sh -c "echo starting; sleep 3; exit 1"
+apiVersion: v1
+kind: Pod
+metadata:
+  name: crasher
+  namespace: vote-app
+  labels:
+    run: crasher
+spec:
+  containers:
+    - name: crasher
+      image: busybox:1.36
+      args: ["sh", "-c", "echo starting; sleep 3; exit 1"]

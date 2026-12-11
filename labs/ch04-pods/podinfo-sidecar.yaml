@@ -1,0 +1,21 @@
+---
+# labs/ch04-pods/podinfo-sidecar.yaml
+# Lesson 4.4: podinfo with a NATIVE sidecar (an init container with restartPolicy: Always).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: podinfo
+  namespace: vote-app
+  labels:
+    app: podinfo
+spec:
+  initContainers:
+    - name: traffic  # a native sidecar: starts before the app and keeps running next to it
+      image: busybox:1.36
+      restartPolicy: Always
+      command: ["sh", "-c", "while true; do wget -qO- localhost:9898/version; echo; sleep 5; done"]
+  containers:
+    - name: podinfo
+      image: ghcr.io/stefanprodan/podinfo:6.9.1
+      ports:
+        - containerPort: 9898

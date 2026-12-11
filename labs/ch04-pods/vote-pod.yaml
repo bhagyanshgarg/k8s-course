@@ -1,0 +1,16 @@
+---
+# labs/ch04-pods/vote-pod.yaml
+# Lesson 4.2: a single bare Pod running the vote front end.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: vote
+  namespace: vote-app
+  labels:
+    app: vote
+spec:
+  containers:
+    - name: vote
+      image: dockersamples/examplevotingapp_vote:before
+      ports:
+        - containerPort: 80

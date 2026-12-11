@@ -1,0 +1,10 @@
+# labs/ch03-yaml/fixed/01-tabs.yaml
+# Fix: the TAB before "name" replaced with two spaces (YAML forbids tabs for indentation).
+apiVersion: v1
+kind: Pod
+metadata:
+  name: broken-1
+spec:
+  containers:
+    - name: web
+      image: nginx:1.27-alpine

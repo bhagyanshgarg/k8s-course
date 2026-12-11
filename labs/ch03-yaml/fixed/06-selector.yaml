@@ -1,0 +1,19 @@
+# labs/ch03-yaml/fixed/06-selector.yaml
+# Fix: the Pod template's labels must include every selector label (app: web).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: broken-6
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      containers:
+        - name: web
+          image: nginx:1.27-alpine

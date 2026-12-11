@@ -1,0 +1,14 @@
+# labs/ch03-yaml/broken/05-types.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: broken-5
+spec:
+  containers:
+    - name: web
+      image: nginx:1.27-alpine
+      ports:
+        - containerPort: "80"
+      env:
+        - name: FEATURE_ENABLED
+          value: yes

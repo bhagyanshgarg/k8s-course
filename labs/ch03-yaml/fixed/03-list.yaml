@@ -1,0 +1,10 @@
+# labs/ch03-yaml/fixed/03-list.yaml
+# Fix: "containers" is a list, so the container starts with "- ".
+apiVersion: v1
+kind: Pod
+metadata:
+  name: broken-3
+spec:
+  containers:
+    - name: web
+      image: nginx:1.27-alpine

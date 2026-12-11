@@ -1,0 +1,12 @@
+# labs/ch03-yaml/fixed/02-indent.yaml
+# Fix: "ports" is a sibling of "image", so it must start in the same column.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: broken-2
+spec:
+  containers:
+    - name: web
+      image: nginx:1.27-alpine
+      ports:
+        - containerPort: 80

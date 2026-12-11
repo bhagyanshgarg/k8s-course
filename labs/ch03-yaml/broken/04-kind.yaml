@@ -1,0 +1,9 @@
+# labs/ch03-yaml/broken/04-kind.yaml
+apiVersion: v1
+kind: pod
+metadata:
+  name: broken-4
+spec:
+  containers:
+    - name: web
+      image: nginx:1.27-alpine

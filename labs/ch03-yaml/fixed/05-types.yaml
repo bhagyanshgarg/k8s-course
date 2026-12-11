@@ -1,0 +1,16 @@
+# labs/ch03-yaml/fixed/05-types.yaml
+# Fix 1: containerPort is an integer, so no quotes.
+# Fix 2: env values are strings; bare yes is a YAML 1.1 boolean, so quote it.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: broken-5
+spec:
+  containers:
+    - name: web
+      image: nginx:1.27-alpine
+      ports:
+        - containerPort: 80
+      env:
+        - name: FEATURE_ENABLED
+          value: "yes"

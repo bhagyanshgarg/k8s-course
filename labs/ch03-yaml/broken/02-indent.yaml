@@ -1,0 +1,11 @@
+# labs/ch03-yaml/broken/02-indent.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: broken-2
+spec:
+  containers:
+  - name: web
+    image: nginx:1.27-alpine
+      ports:
+      - containerPort: 80

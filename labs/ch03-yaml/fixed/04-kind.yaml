@@ -1,0 +1,10 @@
+# labs/ch03-yaml/fixed/04-kind.yaml
+# Fix: kinds are case-sensitive: Pod, not pod.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: broken-4
+spec:
+  containers:
+    - name: web
+      image: nginx:1.27-alpine

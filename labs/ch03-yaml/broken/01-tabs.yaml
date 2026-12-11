@@ -1,0 +1,9 @@
+# labs/ch03-yaml/broken/01-tabs.yaml   (the indent before "name" is a TAB character)
+apiVersion: v1
+kind: Pod
+metadata:
+	name: broken-1
+spec:
+  containers:
+    - name: web
+      image: nginx:1.27-alpine

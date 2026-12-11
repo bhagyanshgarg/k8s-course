@@ -1,0 +1,9 @@
+# labs/ch03-yaml/broken/03-list.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: broken-3
+spec:
+  containers:
+    name: web
+    image: nginx:1.27-alpine

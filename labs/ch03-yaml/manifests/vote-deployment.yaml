@@ -1,25 +1,24 @@
 # Lab 3, step 2: the vote Deployment, generated with
 # kubectl create deployment vote ... --dry-run=client -o yaml, then cleaned
 # and annotated. Removed: strategy: {}, resources: {}, status: {}.
----  # start of a YAML document (one Kubernetes object per document)
-apiVersion: apps/v1  # API group "apps", version "v1": where Deployment lives
-kind: Deployment  # object type; case-sensitive (Deployment, not deployment)
-metadata:  # identity of the object: who it is, not what it does
-  name: vote  # unique per kind and namespace; lowercase, digits and "-"
-  labels:  # key/value tags on the Deployment itself, for grouping/finding
-    app: vote  # lets me run: kubectl get deploy -l app=vote
-spec:  # desired state: what I want Kubernetes to keep true
-  replicas: 2  # keep two identical vote Pods running at all times
-  selector:  # how the Deployment finds the Pods it owns
-    matchLabels:  # owned Pods must carry ALL of these labels
-      app: vote  # must equal a label in template.metadata.labels below
-  template:  # the blueprint for every Pod this Deployment creates
-    metadata:  # metadata stamped onto each new Pod
-      labels:  # Pod labels; selectors (Deployment, Service) match these
-        app: vote  # matches spec.selector, so the Deployment owns the Pod
-    spec:  # the Pod's own spec: what runs inside each Pod
-      containers:  # a list of containers, so each item starts with "- "
-        - name: vote  # container name, unique inside the Pod (was random)
-          image: dockersamples/examplevotingapp_vote:before  # image, tag
-          ports:  # informational list of ports the container listens on
-            - containerPort: 80  # Flask app's port; a number, not "80"
+apiVersion: apps/v1 # API group "apps", version "v1": where Deployment lives
+kind: Deployment # object type; case-sensitive (Deployment, not deployment)
+metadata: # identity of the object: who it is, not what it does
+  name: vote # unique per kind and namespace; lowercase, digits and "-"
+  labels: # key/value tags on the Deployment itself, for grouping/finding
+    app: vote # lets me run: kubectl get deploy -l app=vote
+spec: # desired state: what I want Kubernetes to keep true
+  replicas: 2 # how many identical vote Pods to keep running
+  selector: # how the Deployment finds the Pods it owns
+    matchLabels: # owned Pods must carry ALL of these labels
+      app: vote # must equal a label in template.metadata.labels below
+  template: # the blueprint for every Pod this Deployment creates
+    metadata: # metadata stamped onto each new Pod
+      labels: # Pod labels; selectors (Deployment, Service) match these
+        app: vote # matches spec.selector, so the Deployment owns the Pod
+    spec: # the Pod's own spec: what runs inside each Pod
+      containers: # a list of containers, so each item starts with "- "
+        - name: vote # container name, unique inside the Pod (was random)
+          image: dockersamples/examplevotingapp_vote:before # image, tag
+          ports: # informational list of ports the container listens on
+            - containerPort: 80 # Flask app's port; a number, not "80"

@@ -1,0 +1,15 @@
+# A long-running busybox Pod to test DNS and Services from inside the cluster.
+# Use: kubectl exec -it toolbox -- sh
+apiVersion: v1
+kind: Pod
+metadata:
+  name: toolbox
+  namespace: vote-app
+  labels:
+    app: toolbox
+    app.kubernetes.io/part-of: voting-app
+spec:
+  containers:
+    - name: toolbox
+      image: busybox:1.36
+      command: ["sh", "-c", "sleep 86400"]

@@ -1,0 +1,19 @@
+# Stretch 6: a second Service for result, of type LoadBalancer.
+# kind has no cloud load balancer, so EXTERNAL-IP stays <pending>
+# until cloud-provider-kind is running on the host.
+apiVersion: v1
+kind: Service
+metadata:
+  name: result-lb
+  namespace: vote-app
+  labels:
+    app: result
+    app.kubernetes.io/part-of: voting-app
+spec:
+  type: LoadBalancer
+  selector:
+    app: result
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80

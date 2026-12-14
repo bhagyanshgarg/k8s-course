@@ -1,0 +1,12 @@
+# labs/ch07-config/vote-config.yaml
+# Lesson 7.2: the poll options live here, not in the image. The vote app reads
+# OPTION_A and OPTION_B from its environment at start-up (envFrom in
+# vote-deployment.yaml turns every key below into an env variable).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: vote-config
+  namespace: vote-app
+data:
+  OPTION_A: "Kubernetes"   # the two choices on the vote page
+  OPTION_B: "Nomad"

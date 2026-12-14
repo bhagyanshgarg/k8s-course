@@ -1,0 +1,40 @@
+# labs/ch07-config/vote-deployment.yaml
+# Lesson 5.2: the vote front end as a Deployment with 3 replicas and a
+# zero-downtime rolling update (one extra Pod at a time, never fewer than 3 ready).
+# Lab 7: the poll options come from the vote-config ConfigMap (envFrom).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vote
+  namespace: vote-app
+  labels:
+    app: vote
+    app.kubernetes.io/part-of: voting-app
+spec:
+  replicas: 3
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app: vote
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1        # at most 1 extra Pod during an update
+      maxUnavailable: 0  # never fewer than 3 ready Pods
+  template:
+    metadata:
+      labels:
+        app: vote
+        app.kubernetes.io/part-of: voting-app
+      annotations:
+        # stretch 6: sha256 of vote-config.yaml, kept current by stretch/update-config-checksum.sh
+        checksum/config: "82d31acc841a918236dc88f9b1e2efabb11e8970e9173a874861078fc653e4f4"
+    spec:
+      containers:
+        - name: vote
+          image: dockersamples/examplevotingapp_vote:before
+          envFrom:
+            - configMapRef:
+                name: vote-config  # every key becomes an env variable (OPTION_A, OPTION_B)
+          ports:
+            - containerPort: 80

@@ -1,0 +1,32 @@
+# labs/ch07-config/config-file-demo.yaml
+# Lesson 7.3: a ConfigMap mounted as a FILE. Unlike env variables, the kubelet
+# updates mounted files in place after a ConfigMap edit (within about a minute;
+# not with subPath). This Pod re-reads the file every 10 s, so its log shows
+# the new message with no restart.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: podinfo-ui
+  namespace: vote-app
+data:
+  message.txt: |
+    Hello from a ConfigMap mounted as a file
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: config-file-demo
+  namespace: vote-app
+spec:
+  containers:
+    - name: app
+      image: busybox:1.36
+      command: ["sh", "-c", "while true; do echo \"$(date +%T) $(cat /etc/demo/message.txt)\"; sleep 10; done"]
+      volumeMounts:
+        - name: demo
+          mountPath: /etc/demo
+          readOnly: true
+  volumes:
+    - name: demo
+      configMap:
+        name: podinfo-ui

@@ -1,0 +1,50 @@
+# labs/ch07-config/db-deployment.yaml
+# Postgres. The data lives in an emptyDir, so it is lost when the Pod is
+# replaced; Chapter 9 moves it to a StatefulSet with a PersistentVolumeClaim.
+# Strategy Recreate: two Postgres Pods must never share one data directory.
+# Lab 7: the credentials come from the db-credentials Secret (secretKeyRef);
+# no credential value is written in this file.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: db
+  namespace: vote-app
+  labels:
+    app: db
+    app.kubernetes.io/part-of: voting-app
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app: db
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: db
+        app.kubernetes.io/part-of: voting-app
+    spec:
+      containers:
+        - name: db
+          image: postgres:15-alpine
+          env:
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: db-credentials
+                  key: POSTGRES_USER
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: db-credentials
+                  key: POSTGRES_PASSWORD
+          ports:
+            - containerPort: 5432
+          volumeMounts:
+            - name: db-data
+              mountPath: /var/lib/postgresql/data
+      volumes:
+        - name: db-data
+          emptyDir: {}

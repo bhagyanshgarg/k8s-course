@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: db
+  namespace: vote-app
+  labels:
+    app: db
+    app.kubernetes.io/part-of: voting-app
+spec:
+  type: ClusterIP        # reachable only inside the cluster
+  selector:
+    app: db           # must match the Pod labels of the db Deployment
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: 5432

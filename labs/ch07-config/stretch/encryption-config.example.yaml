@@ -1,0 +1,21 @@
+# labs/ch07-config/stretch/encryption-config.example.yaml
+# Stretch 7: EncryptionConfiguration for the kube-apiserver (TEMPLATE ONLY).
+# The real file lives only on the control-plane node at
+# /etc/kubernetes/enc/enc.yaml (mode 600) and is never committed: whoever has
+# the key can decrypt every Secret in etcd. stretch/enable-encryption-at-rest.sh
+# generates a random key and installs it.
+#
+# Order matters: the FIRST provider encrypts new writes; every provider is
+# tried for reads. identity {} last lets the API server still read Secrets
+# written before encryption was switched on.
+apiVersion: apiserver.config.k8s.io/v1
+kind: EncryptionConfiguration
+resources:
+  - resources:
+      - secrets
+    providers:
+      - aescbc:
+          keys:
+            - name: key1
+              secret: REPLACE_ME  # head -c 32 /dev/urandom | base64
+      - identity: {}

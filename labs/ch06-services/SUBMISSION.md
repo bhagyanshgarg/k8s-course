@@ -10,7 +10,7 @@ Starts from the Lab 5 Deployments (`labs/ch05-workloads/` on branch `lab-05`). R
 | `vote-service.yaml` | NodePort 30080 -> port 80 -> targetPort 80 |
 | `result-service.yaml` | NodePort 30081 -> port 80 -> targetPort 80 |
 | `toolbox-pod.yaml` | long-running busybox Pod for in-cluster DNS and curl tests |
-| `stretch/result-lb-service.yaml` | stretch 6: `result-lb`, type LoadBalancer |
+| `stretch/result-lb-service.yaml` | stretch 6: `result-lb`, type LoadBalancer (EXTERNAL-IP via cloud-provider-kind) |
 | `img/result-6-votes.jpg` | screenshot of the result page |
 
 ## 1. ClusterIP Services for redis and db
@@ -141,7 +141,28 @@ result-lb   LoadBalancer   10.96.173.10   <pending>     80:31631/TCP   5s
 
 `<pending>` because kind has no cloud controller. A LoadBalancer Service is a NodePort Service (31631, auto-picked)
 plus an external IP, and it already works inside the cluster (`wget -qO- http://result-lb` returns the result page).
-`cloud-provider-kind` was not installed in this run; see the walkthrough for the commands that finish this step.
+
+Then installed cloud-provider-kind v0.12.0 (checksum OK) to `~/.local/bin` and ran it on the host:
+
+```
+$ cloud-provider-kind
+... controller.go:985] Patching status for service vote-app/result-lb
+... "Event occurred" object="vote-app/result-lb" kind="Service" reason="EnsuredLoadBalancer" message="Ensured load balancer"
+
+$ kubectl get svc result-lb -n vote-app
+NAME        TYPE           CLUSTER-IP     EXTERNAL-IP   PORT(S)        AGE
+result-lb   LoadBalancer   10.96.173.10   172.22.0.5    80:31631/TCP   3h13m
+
+$ curl -s http://172.22.0.5 | grep -i '<title'
+    <title>Cats vs Dogs -- Result</title>
+
+$ docker ps --format '{{.Names}} {{.Image}}' | grep kindccm
+kindccm-0470f82061f1 envoyproxy/envoy:v1.33.2
+```
+
+172.22.0.5 is an Envoy container on the `kind` Docker network; it forwards to nodePort 31631 on the nodes.
+When cloud-provider-kind is stopped it removes the Envoy container, but the old IP stays in the Service status
+(curl then fails) until it runs again.
 
 ## 7. Stretch: traffic spread across 4 vote Pods
 

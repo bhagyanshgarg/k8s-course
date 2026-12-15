@@ -1,0 +1,10 @@
+# projects/p1-voting-app/00-namespace.yaml
+# The "00-" prefix makes `kubectl apply -f . -R` create the namespace before
+# anything that lives in it (kubectl applies files in name order).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: vote-app
+  labels:
+    app.kubernetes.io/name: vote-app
+    app.kubernetes.io/part-of: voting-app

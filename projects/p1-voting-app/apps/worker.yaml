@@ -1,0 +1,40 @@
+# projects/p1-voting-app/apps/worker.yaml
+# The worker moves votes from Redis to Postgres. Its init container runs
+# pg_isready against the db Service until Postgres accepts connections, so the
+# worker container only starts once the database is really ready (a DNS check
+# alone would pass as soon as the Service exists, before Postgres is up).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+  namespace: vote-app
+  labels:
+    app.kubernetes.io/name: worker
+    app.kubernetes.io/component: worker
+    app.kubernetes.io/part-of: voting-app
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: worker
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: worker
+        app.kubernetes.io/component: worker
+        app.kubernetes.io/part-of: voting-app
+    spec:
+      initContainers:
+        - name: wait-for-db
+          image: postgres:15-alpine
+          command: ["sh", "-c", "until pg_isready -h db -p 5432; do echo waiting for db; sleep 2; done"]
+          resources:
+            requests: {cpu: 10m, memory: 16Mi}
+            limits: {cpu: 100m, memory: 64Mi}
+      containers:
+        - name: worker
+          image: dockersamples/examplevotingapp_worker:latest
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {cpu: 500m, memory: 256Mi}

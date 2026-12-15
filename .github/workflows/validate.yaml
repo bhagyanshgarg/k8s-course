@@ -14,7 +14,7 @@ jobs:
         run: |
           # every YAML file with a top-level "kind:" except deliberately broken files,
           # Helm templates and kind cluster configs
-          files=$(grep -rlE '^kind:' labs --include='*.yaml' --include='*.yml' \
+          files=$(grep -rlE '^kind:' labs projects --include='*.yaml' --include='*.yml' \
             | grep -v -e '/broken/' -e '/templates/' | xargs -r grep -L 'kind.x-k8s.io' || true)
           if [ -z "$files" ]; then echo "no manifests yet"; exit 0; fi
           kubeconform -strict -summary -ignore-missing-schemas $files

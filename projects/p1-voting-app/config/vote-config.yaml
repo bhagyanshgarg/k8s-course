@@ -1,0 +1,15 @@
+# projects/p1-voting-app/config/vote-config.yaml
+# The poll options. The vote app reads OPTION_A / OPTION_B from its environment
+# at start-up (envFrom in apps/vote.yaml). Env is read once, so after editing
+# this file run `kubectl -n vote-app rollout restart deploy/vote`.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: vote-config
+  namespace: vote-app
+  labels:
+    app.kubernetes.io/name: vote
+    app.kubernetes.io/part-of: voting-app
+data:
+  OPTION_A: "Cats"
+  OPTION_B: "Dogs"

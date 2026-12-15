@@ -1,0 +1,11 @@
+# Real Secret manifests never go into Git (Lab 7, lesson 7.5).
+# Commit only *.example.yaml templates with REPLACE_ME values.
+*secret*.yaml
+*secret*.yml
+!*secret*.example.yaml
+!*secret*.example.yml
+*.env
+.env*
+# Encryption keys for the Lab 7 stretch (keep the template, ignore real ones)
+encryption-config.yaml
+!encryption-config.example.yaml

@@ -1,0 +1,69 @@
+# labs/ch09-storage/db-backup-cronjob.yaml (copy of the Project 1 CronJob)
+# Changed for CloudNativePG: pg_dump must be at least the server version, and
+# the cluster runs Postgres 17 (pg_dump 15 aborts with "server version mismatch").
+# Kept as a logical-dump check; real backups are now the operator's (stretch 6).
+#
+# Original header:
+# Stretch 8: every 10 minutes, pg_dump the database into an emptyDir and print
+# the dump size and the number of rows in the votes table. The emptyDir dies
+# with the Job's Pod, so this proves the dump works; a real backup would write
+# to a PersistentVolume or object storage (Chapter 9).
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: db-backup
+  namespace: vote-app
+  labels:
+    app.kubernetes.io/name: db-backup
+    app.kubernetes.io/component: job
+    app.kubernetes.io/part-of: voting-app
+spec:
+  schedule: "*/10 * * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: db-backup
+            app.kubernetes.io/component: job
+            app.kubernetes.io/part-of: voting-app
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: pg-dump
+              image: postgres:17-alpine
+              env:
+                - name: PGHOST
+                  value: db
+                - name: PGUSER
+                  valueFrom:
+                    secretKeyRef:
+                      name: db-credentials
+                      key: POSTGRES_USER
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: db-credentials
+                      key: POSTGRES_PASSWORD
+              command:
+                - sh
+                - -c
+                - |
+                  set -e
+                  f=/backup/votes-$(date +%Y%m%d-%H%M%S).sql
+                  pg_dump -d postgres > "$f"
+                  echo "dump written: $f ($(wc -c < "$f") bytes)"
+                  echo "rows in votes: $(psql -d postgres -tAc 'select count(*) from votes;')"
+              resources:
+                requests: {cpu: 20m, memory: 32Mi}
+                limits: {cpu: 200m, memory: 128Mi}
+              volumeMounts:
+                - name: backup
+                  mountPath: /backup
+          volumes:
+            - name: backup
+              emptyDir: {}

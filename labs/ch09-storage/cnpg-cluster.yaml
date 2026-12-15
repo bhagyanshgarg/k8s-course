@@ -1,0 +1,41 @@
+# labs/ch09-storage/cnpg-cluster.yaml (lesson 9.5, step 4)
+# A 3-instance Postgres cluster run by the CloudNativePG operator: 1 primary
+# plus 2 streaming replicas, each with its own PVC. The operator promotes a
+# replica if the primary dies and moves the votes-db-rw Service to it.
+# Needs the operator installed and the db-superuser Secret (type
+# kubernetes.io/basic-auth) created first, see README.md.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: votes-db
+  namespace: vote-app
+  labels:
+    app.kubernetes.io/name: votes-db
+    app.kubernetes.io/component: database
+    app.kubernetes.io/part-of: voting-app
+spec:
+  instances: 3
+  imageName: ghcr.io/cloudnative-pg/postgresql:17
+  storage:
+    size: 1Gi
+  enableSuperuserAccess: true  # the sample app logs in as "postgres"
+  superuserSecret:
+    name: db-superuser
+  resources:
+    requests: {cpu: 100m, memory: 256Mi}
+    limits: {cpu: 500m, memory: 512Mi}
+---
+# The sample app hardcodes the host "db": this Service is a DNS alias (CNAME)
+# for votes-db-rw, the operator's Service that always points at the primary.
+apiVersion: v1
+kind: Service
+metadata:
+  name: db
+  namespace: vote-app
+  labels:
+    app.kubernetes.io/name: db
+    app.kubernetes.io/component: database
+    app.kubernetes.io/part-of: voting-app
+spec:
+  type: ExternalName
+  externalName: votes-db-rw.vote-app.svc.cluster.local

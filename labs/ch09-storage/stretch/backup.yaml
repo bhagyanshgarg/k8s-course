@@ -1,0 +1,16 @@
+# labs/ch09-storage/stretch/backup.yaml (stretch 6)
+# An on-demand base backup of votes-db to the object store set in
+# backup-patch.yaml. kubectl get backup shows its phase (completed when done).
+# target: primary because a backup from an idle standby starts at the standby's
+# last restartpoint, which can sit in a WAL segment from before archiving was
+# turned on; the restore then fails with "WAL not found".
+apiVersion: postgresql.cnpg.io/v1
+kind: Backup
+metadata:
+  name: votes-db-ondemand-3
+  namespace: vote-app
+spec:
+  method: barmanObjectStore
+  target: primary
+  cluster:
+    name: votes-db

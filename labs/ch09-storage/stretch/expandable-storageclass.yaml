@@ -1,0 +1,49 @@
+# labs/ch09-storage/stretch/expandable-storageclass.yaml (stretch 7)
+# Same local-path provisioner as kind's "standard" class, but with
+# allowVolumeExpansion: true, plus a test PVC and Pod that use it.
+# Result (see SUBMISSION.md): the API now ACCEPTS a bigger request, but
+# local-path has no resizer, so the PV and the PVC status stay at 1Gi.
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: local-path-expandable
+provisioner: rancher.io/local-path
+reclaimPolicy: Delete
+volumeBindingMode: WaitForFirstConsumer
+allowVolumeExpansion: true
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: grow-test
+  namespace: vote-app
+  labels:
+    app.kubernetes.io/name: grow-test
+spec:
+  storageClassName: local-path-expandable
+  accessModes: ["ReadWriteOnce"]
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: grow-test
+  namespace: vote-app
+  labels:
+    app.kubernetes.io/name: grow-test
+spec:
+  containers:
+    - name: sh
+      image: busybox:1.36
+      command: ["sh", "-c", "df -h /data; sleep 3600"]
+      resources:
+        requests: {cpu: 5m, memory: 8Mi}
+        limits: {cpu: 50m, memory: 32Mi}
+      volumeMounts:
+        - {name: data, mountPath: /data}
+  volumes:
+    - name: data
+      persistentVolumeClaim:
+        claimName: grow-test

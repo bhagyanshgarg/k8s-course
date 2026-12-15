@@ -1,0 +1,21 @@
+# labs/ch09-storage/stretch/backup-patch.yaml (stretch 6)
+# Merge patch for the votes-db Cluster: archive WAL continuously and store base
+# backups in the MinIO bucket, using the operator's built-in Barman support
+# (still in CloudNativePG 1.30; deprecated in favour of the Barman Cloud plug-in).
+# Apply with:
+#   kubectl -n vote-app patch cluster votes-db --type merge --patch-file stretch/backup-patch.yaml
+spec:
+  backup:
+    retentionPolicy: "7d"
+    barmanObjectStore:
+      destinationPath: s3://cnpg-backups/
+      endpointURL: http://minio.minio.svc:9000
+      s3Credentials:
+        accessKeyId:
+          name: minio-creds
+          key: ACCESS_KEY_ID
+        secretAccessKey:
+          name: minio-creds
+          key: ACCESS_SECRET_KEY
+      wal:
+        compression: gzip

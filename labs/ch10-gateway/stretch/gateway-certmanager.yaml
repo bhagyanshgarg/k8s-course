@@ -1,0 +1,30 @@
+# Stretch 6: same Gateway as ../gateway.yaml, but cert-manager makes the TLS Secret.
+# The annotation tells cert-manager's gateway-shim to create a Certificate for each
+# HTTPS listener, signed by the ClusterIssuer, and store it in certificateRefs[0].
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: web
+  namespace: vote-app
+  annotations:
+    cert-manager.io/cluster-issuer: selfsigned
+spec:
+  gatewayClassName: eg
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      allowedRoutes:
+        namespaces:
+          from: Same
+    - name: https
+      protocol: HTTPS
+      port: 443
+      hostname: "*.localtest.me"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: localtest-auto-tls # created and renewed by cert-manager
+      allowedRoutes:
+        namespaces:
+          from: Same

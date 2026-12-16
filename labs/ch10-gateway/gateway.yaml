@@ -1,0 +1,33 @@
+# One shared GatewayClass + one Gateway (the "front door") for the vote-app namespace.
+apiVersion: gateway.networking.k8s.io/v1
+kind: GatewayClass
+metadata:
+  name: eg
+spec:
+  controllerName: gateway.envoyproxy.io/gatewayclass-controller # handled by Envoy Gateway
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: web
+  namespace: vote-app
+spec:
+  gatewayClassName: eg
+  listeners:
+    - name: http
+      protocol: HTTP
+      port: 80
+      allowedRoutes:
+        namespaces:
+          from: Same # only routes in vote-app may attach
+    - name: https # step 5: TLS terminates here; the Secret is created with kubectl, never committed
+      protocol: HTTPS
+      port: 443
+      hostname: "*.localtest.me"
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: localtest-tls # a kubernetes.io/tls Secret
+      allowedRoutes:
+        namespaces:
+          from: Same

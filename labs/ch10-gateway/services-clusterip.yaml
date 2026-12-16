@@ -1,0 +1,36 @@
+# vote and result go back to ClusterIP: only the Gateway is reachable from outside.
+apiVersion: v1
+kind: Service
+metadata:
+  name: vote
+  namespace: vote-app
+  labels:
+    app.kubernetes.io/component: frontend
+    app.kubernetes.io/name: vote
+    app.kubernetes.io/part-of: voting-app
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80
+  selector:
+    app.kubernetes.io/name: vote
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: result
+  namespace: vote-app
+  labels:
+    app.kubernetes.io/component: frontend
+    app.kubernetes.io/name: result
+    app.kubernetes.io/part-of: voting-app
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80
+  selector:
+    app.kubernetes.io/name: result

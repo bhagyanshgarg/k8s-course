@@ -1,0 +1,18 @@
+# Stretch 7: Envoy Gateway specific policy attached to the portable vote HTTPRoute.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: BackendTrafficPolicy
+metadata:
+  name: vote-ratelimit
+  namespace: vote-app
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: vote
+  rateLimit:
+    type: Local
+    local:
+      rules:
+        - limit:
+            requests: 10
+            unit: Minute
